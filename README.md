@@ -115,8 +115,14 @@ The scaffolder checks whether each target file already exists before writing. Ex
 
 ## Building and Running
 
-### Prebuilt Binaries
-Prebuilt 64-bit binaries for Linux (`bin/icmCreateEN`, `bin/icmCreatePt`) and Windows (`bin/icmCreateEN.exe`, `bin/icmCreatePt.exe`) are included in the `bin/` folder. They were compiled using [Free Pascal 3.2.4](https://www.freepascal.org/) and [Lazarus 4.8](https://www.lazarus-ide.org/).
+### Prebuilt Binaries & Windows Installer
+- **Windows 64-bit Installer**: Download and run [`dist/icmCreate-1.0.0-win64-setup.exe`](dist/icmCreate-1.0.0-win64-setup.exe) (NSIS bilingual English / Portuguese BR wizard with Start Menu/Desktop shortcuts and Add/Remove Programs uninstaller).
+- **Standalone Binaries**: Prebuilt 64-bit binaries for Linux (`bin/icmCreateEN`, `bin/icmCreatePt`) and Windows (`bin/icmCreateEN.exe`, `bin/icmCreatePt.exe`) are included in the `bin/` folder. They were compiled using [Free Pascal 3.2.4](https://www.freepascal.org/) and [Lazarus 4.8](https://www.lazarus-ide.org/).
+
+To rebuild the Windows installer on Linux (requires `nsis`):
+```bash
+./packaging/windows/build-installer.sh
+```
 
 ### Prerequisites
 - [Free Pascal Compiler (FPC)](https://www.freepascal.org/) (and optionally [Lazarus IDE](https://www.lazarus-ide.org/))

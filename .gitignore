@@ -9,6 +9,7 @@
 *.dbg
 *.exe
 !bin/*.exe
+!dist/*.exe
 /icmCreateEN
 /icmCreatePt
 
