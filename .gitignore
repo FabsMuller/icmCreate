@@ -1,0 +1,19 @@
+# Free Pascal build artifacts
+*.o
+*.ppu
+*.rst
+*.a
+*.compiled
+*.or
+*.res
+*.dbg
+*.exe
+icmCreateEN
+icmCreatePt
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
