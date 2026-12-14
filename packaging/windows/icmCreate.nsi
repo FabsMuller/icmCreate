@@ -36,6 +36,8 @@ VIAddVersionKey "LegalCopyright"  "Open Source (MIT-based)"
 ; Modern UI Configuration
 ; -----------------------------------------------------------------------------
 !define MUI_ABORTWARNING
+!define MUI_ICON   "../../assets/icmCreate.ico"
+!define MUI_UNICON "../../assets/icmCreate.ico"
 !define MUI_LANGDLL_ALLLANGUAGES
 !define MUI_LANGDLL_REGISTRY_ROOT "HKLM"
 !define MUI_LANGDLL_REGISTRY_KEY  "${APP_UNINST_KEY}"
@@ -66,33 +68,26 @@ LangString MSG_NOT_64BIT ${LANG_ENGLISH} \
 LangString MSG_NOT_64BIT ${LANG_PORTUGUESEBR} \
   "${APP_NAME} requer Windows 64 bits (x64). A instalacao sera encerrada."
 
-LangString SEC_EN_NAME ${LANG_ENGLISH}      "icmCreate (English Edition)"
-LangString SEC_EN_NAME ${LANG_PORTUGUESEBR} "icmCreate (Edicao em Ingles)"
-LangString SEC_EN_DESC ${LANG_ENGLISH} \
+LangString SEC_APP_NAME ${LANG_ENGLISH}      "${APP_NAME} (English Edition)"
+LangString SEC_APP_NAME ${LANG_PORTUGUESEBR} "${APP_NAME} (Edicao em Portugues)"
+LangString SEC_APP_DESC ${LANG_ENGLISH} \
   "Installs icmCreateEN.exe (English UI and English ICM workspace templates)."
-LangString SEC_EN_DESC ${LANG_PORTUGUESEBR} \
-  "Instala o icmCreateEN.exe (interface e templates de workspace ICM em ingles)."
-
-LangString SEC_PT_NAME ${LANG_ENGLISH}      "icmCreate (Portuguese Edition)"
-LangString SEC_PT_NAME ${LANG_PORTUGUESEBR} "icmCreate (Edicao em Portugues)"
-LangString SEC_PT_DESC ${LANG_ENGLISH} \
-  "Installs icmCreatePt.exe (Portuguese UI and Portuguese ICM workspace templates)."
-LangString SEC_PT_DESC ${LANG_PORTUGUESEBR} \
+LangString SEC_APP_DESC ${LANG_PORTUGUESEBR} \
   "Instala o icmCreatePt.exe (interface e templates de workspace ICM em portugues)."
 
-LangString SEC_STARTMENU_NAME ${LANG_ENGLISH}      "Start Menu Shortcuts"
-LangString SEC_STARTMENU_NAME ${LANG_PORTUGUESEBR} "Atalhos no Menu Iniciar"
+LangString SEC_STARTMENU_NAME ${LANG_ENGLISH}      "Start Menu Shortcut"
+LangString SEC_STARTMENU_NAME ${LANG_PORTUGUESEBR} "Atalho no Menu Iniciar"
 LangString SEC_STARTMENU_DESC ${LANG_ENGLISH} \
-  "Creates Start Menu shortcuts for the installed editions and uninstaller."
+  "Creates Start Menu shortcuts for ${APP_NAME} and its uninstaller."
 LangString SEC_STARTMENU_DESC ${LANG_PORTUGUESEBR} \
-  "Cria atalhos no Menu Iniciar para as edicoes instaladas e o desinstalador."
+  "Cria atalhos no Menu Iniciar para o ${APP_NAME} e o desinstalador."
 
-LangString SEC_DESKTOP_NAME ${LANG_ENGLISH}      "Desktop Shortcuts"
-LangString SEC_DESKTOP_NAME ${LANG_PORTUGUESEBR} "Atalhos na Area de Trabalho"
+LangString SEC_DESKTOP_NAME ${LANG_ENGLISH}      "Desktop Shortcut"
+LangString SEC_DESKTOP_NAME ${LANG_PORTUGUESEBR} "Atalho na Area de Trabalho"
 LangString SEC_DESKTOP_DESC ${LANG_ENGLISH} \
-  "Creates Desktop shortcuts for quick access."
+  "Creates a Desktop shortcut for quick access."
 LangString SEC_DESKTOP_DESC ${LANG_PORTUGUESEBR} \
-  "Cria atalhos na Area de Trabalho para acesso rapido."
+  "Cria um atalho na Area de Trabalho para acesso rapido."
 
 LangString SHORTCUT_UNINSTALL ${LANG_ENGLISH}      "Uninstall ${APP_NAME}"
 LangString SHORTCUT_UNINSTALL ${LANG_PORTUGUESEBR} "Desinstalar ${APP_NAME}"
@@ -117,38 +112,37 @@ FunctionEnd
 ; -----------------------------------------------------------------------------
 ; Installation Sections
 ; -----------------------------------------------------------------------------
-Section "-CoreDocs" SecCore
+Section "$(SEC_APP_NAME)" SecApp
+  SectionIn RO
   SetOutPath "$INSTDIR"
   File "../../LICENSE"
   File "../../README.md"
-SectionEnd
 
-Section "$(SEC_EN_NAME)" SecEN
-  SetOutPath "$INSTDIR"
-  File "../../bin/icmCreateEN.exe"
-SectionEnd
-
-Section "$(SEC_PT_NAME)" SecPT
-  SetOutPath "$INSTDIR"
-  File "../../bin/icmCreatePt.exe"
+  ${If} $LANGUAGE == ${LANG_PORTUGUESEBR}
+    File "../../bin/icmCreatePt.exe"
+  ${Else}
+    File "../../bin/icmCreateEN.exe"
+  ${EndIf}
 SectionEnd
 
 Section "$(SEC_STARTMENU_NAME)" SecStartMenu
   SetShellVarContext all
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
-  IfFileExists "$INSTDIR\icmCreateEN.exe" 0 +2
-    CreateShortcut "$SMPROGRAMS\${APP_NAME}\icmCreate (EN).lnk" "$INSTDIR\icmCreateEN.exe"
-  IfFileExists "$INSTDIR\icmCreatePt.exe" 0 +2
-    CreateShortcut "$SMPROGRAMS\${APP_NAME}\icmCreate (PT).lnk" "$INSTDIR\icmCreatePt.exe"
+  ${If} $LANGUAGE == ${LANG_PORTUGUESEBR}
+    CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\icmCreatePt.exe"
+  ${Else}
+    CreateShortcut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\icmCreateEN.exe"
+  ${EndIf}
   CreateShortcut "$SMPROGRAMS\${APP_NAME}\$(SHORTCUT_UNINSTALL).lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 
 Section /o "$(SEC_DESKTOP_NAME)" SecDesktop
   SetShellVarContext all
-  IfFileExists "$INSTDIR\icmCreateEN.exe" 0 +2
-    CreateShortcut "$DESKTOP\icmCreate (EN).lnk" "$INSTDIR\icmCreateEN.exe"
-  IfFileExists "$INSTDIR\icmCreatePt.exe" 0 +2
-    CreateShortcut "$DESKTOP\icmCreate (PT).lnk" "$INSTDIR\icmCreatePt.exe"
+  ${If} $LANGUAGE == ${LANG_PORTUGUESEBR}
+    CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\icmCreatePt.exe"
+  ${Else}
+    CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\icmCreateEN.exe"
+  ${EndIf}
 SectionEnd
 
 Section "-WriteUninstallerAndRegistry" SecPost
@@ -160,6 +154,11 @@ Section "-WriteUninstallerAndRegistry" SecPost
 
   WriteRegStr   HKLM "${APP_UNINST_KEY}" "DisplayName"          "${APP_NAME} ${APP_VERSION} (64-bit)"
   WriteRegStr   HKLM "${APP_UNINST_KEY}" "DisplayVersion"       "${APP_VERSION}"
+  ${If} $LANGUAGE == ${LANG_PORTUGUESEBR}
+    WriteRegStr HKLM "${APP_UNINST_KEY}" "DisplayIcon"          "$INSTDIR\icmCreatePt.exe,0"
+  ${Else}
+    WriteRegStr HKLM "${APP_UNINST_KEY}" "DisplayIcon"          "$INSTDIR\icmCreateEN.exe,0"
+  ${EndIf}
   WriteRegStr   HKLM "${APP_UNINST_KEY}" "Publisher"            "${APP_PUBLISHER}"
   WriteRegStr   HKLM "${APP_UNINST_KEY}" "URLInfoAbout"         "${APP_URL}"
   WriteRegStr   HKLM "${APP_UNINST_KEY}" "InstallLocation"      "$INSTDIR"
@@ -172,8 +171,7 @@ SectionEnd
 
 ; Assign descriptions to components
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecEN}        $(SEC_EN_DESC)
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecPT}        $(SEC_PT_DESC)
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecApp}       $(SEC_APP_DESC)
   !insertmacro MUI_DESCRIPTION_TEXT ${SecStartMenu} $(SEC_STARTMENU_DESC)
   !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop}   $(SEC_DESKTOP_DESC)
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
@@ -185,6 +183,7 @@ Section "Uninstall"
   SetShellVarContext all
 
   ; Remove Start Menu shortcuts
+  Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\icmCreate (EN).lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\icmCreate (PT).lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\Uninstall ${APP_NAME}.lnk"
@@ -192,6 +191,7 @@ Section "Uninstall"
   RMDir  "$SMPROGRAMS\${APP_NAME}"
 
   ; Remove Desktop shortcuts
+  Delete "$DESKTOP\${APP_NAME}.lnk"
   Delete "$DESKTOP\icmCreate (EN).lnk"
   Delete "$DESKTOP\icmCreate (PT).lnk"
 

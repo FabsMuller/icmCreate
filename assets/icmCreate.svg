@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="55%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="folderTab" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="folderBody" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app tile -->
+  <rect x="24" y="24" width="464" height="464" rx="104" ry="104" fill="url(#bgGrad)"/>
+
+  <!-- Subtle inner border -->
+  <rect x="34" y="34" width="444" height="444" rx="94" ry="94" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="6"/>
+
+  <!-- Folder back tab -->
+  <path d="M96 156 C96 134 114 116 136 116 L220 116 C234 116 246 123 254 134 L272 158 L376 158 C398 158 416 176 416 198 L416 226 L96 226 Z" fill="url(#folderTab)"/>
+
+  <!-- Folder front body -->
+  <rect x="96" y="180" width="320" height="218" rx="28" ry="28" fill="url(#folderBody)"/>
+
+  <!-- 3 ICM Context Layers inside the folder -->
+  <!-- Layer 0 (top bar - Identity) -->
+  <rect x="136" y="218" width="240" height="32" rx="10" fill="#1E3A8A"/>
+  <circle cx="158" cy="234" r="7" fill="#38BDF8"/>
+  <rect x="176" y="229" width="136" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+
+  <!-- Layer 1-2 (middle bar - Routing & Contracts) -->
+  <rect x="136" y="268" width="240" height="32" rx="10" fill="#2563EB"/>
+  <circle cx="158" cy="284" r="7" fill="#BAE6FD"/>
+  <rect x="176" y="279" width="170" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+
+  <!-- Layer 3-4 (bottom bar - Config & Outputs) -->
+  <rect x="136" y="318" width="240" height="32" rx="10" fill="#0891B2"/>
+  <circle cx="158" cy="334" r="7" fill="#CFFAFE"/>
+  <rect x="176" y="329" width="110" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+</svg>

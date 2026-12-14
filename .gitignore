@@ -6,6 +6,7 @@
 *.compiled
 *.or
 *.res
+!assets/icmCreate.res
 *.dbg
 *.exe
 !bin/*.exe

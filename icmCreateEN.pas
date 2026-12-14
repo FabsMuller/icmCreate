@@ -24,6 +24,7 @@ program icmCreateEN;
 
 {$IFDEF WINDOWS}
   {$APPTYPE GUI}
+  {$R assets/icmCreate.res}
 {$ENDIF}
 
 uses
@@ -925,6 +926,9 @@ begin
   wc.style := CS_HREDRAW or CS_VREDRAW;
   wc.lpfnWndProc := @SetupWndProc;
   wc.hInstance := HInstance;
+  wc.hIcon := LoadIconW(HInstance, 'MAINICON');
+  wc.hIconSm := LoadImageW(HInstance, 'MAINICON', IMAGE_ICON,
+    GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
   wc.hCursor := LoadCursor(0, IDC_ARROW);
   wc.hbrBackground := HBRUSH(COLOR_BTNFACE + 1);
   wc.lpszClassName := PWideChar(CLASS_NAME);
@@ -1040,6 +1044,9 @@ begin
   wc.style := CS_HREDRAW or CS_VREDRAW;
   wc.lpfnWndProc := @InterviewWndProc;
   wc.hInstance := HInstance;
+  wc.hIcon := LoadIconW(HInstance, 'MAINICON');
+  wc.hIconSm := LoadImageW(HInstance, 'MAINICON', IMAGE_ICON,
+    GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
   wc.hCursor := LoadCursor(0, IDC_ARROW);
   wc.hbrBackground := HBRUSH(COLOR_BTNFACE + 1);
   wc.lpszClassName := PWideChar(CLASS_NAME);
