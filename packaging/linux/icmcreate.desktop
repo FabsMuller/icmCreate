@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=icmCreate
+GenericName=ICM Workspace Generator
+GenericName[pt_BR]=Gerador de Workspace ICM
+Comment=Scaffold Interpretable Context Methodology (ICM) workspaces
+Comment[pt_BR]=Cria estruturas de diretorio seguindo a metodologia ICM
+Exec=icmcreate
+Icon=icmcreate
+Terminal=false
+Categories=Development;Utility;
+Keywords=ICM;workspace;context;AI;scaffold;
+StartupNotify=true

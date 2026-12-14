@@ -115,13 +115,25 @@ The scaffolder checks whether each target file already exists before writing. Ex
 
 ## Building and Running
 
-### Prebuilt Binaries & Windows Installer
-- **Windows 64-bit Installer**: Download and run [`dist/icmCreate-1.0.0-win64-setup.exe`](dist/icmCreate-1.0.0-win64-setup.exe) (NSIS bilingual English / Portuguese BR wizard with Start Menu/Desktop shortcuts and Add/Remove Programs uninstaller).
+### Prebuilt Binaries & Installers
+- **Windows 64-bit Installer**: Download and run [`dist/icmCreate-1.0.0-win64-setup.exe`](dist/icmCreate-1.0.0-win64-setup.exe) (NSIS bilingual English / Portuguese BR wizard; automatically installs the edition matching your selected language, with Start Menu/Desktop shortcuts, app icon, and Add/Remove Programs uninstaller).
+- **Linux Debian/Ubuntu Package (`.deb`, amd64)**:
+  ```bash
+  sudo apt install ./dist/icmcreate_1.0.0_amd64.deb
+  ```
+  Installs `icmcreate` (locale-aware launcher), `icmCreateEN`, `icmCreatePt`, application menu entry (`.desktop`), and icons.
+- **Linux Universal Archive (`.tar.gz`, x86-64)**:
+  ```bash
+  tar -xzf dist/icmCreate-1.0.0-linux-x86_64.tar.gz
+  cd icmCreate-1.0.0-linux-x86_64
+  ./install.sh          # User-local (~/.local) or run with sudo for /usr/local
+  ```
 - **Standalone Binaries**: Prebuilt 64-bit binaries for Linux (`bin/icmCreateEN`, `bin/icmCreatePt`) and Windows (`bin/icmCreateEN.exe`, `bin/icmCreatePt.exe`) are included in the `bin/` folder. They were compiled using [Free Pascal 3.2.4](https://www.freepascal.org/) and [Lazarus 4.8](https://www.lazarus-ide.org/).
 
-To rebuild the Windows installer on Linux (requires `nsis`):
+To rebuild the installers on Linux:
 ```bash
-./packaging/windows/build-installer.sh
+./packaging/windows/build-installer.sh   # Windows NSIS setup (requires nsis)
+./packaging/linux/build-packages.sh      # Linux .deb and .tar.gz (requires dpkg-deb)
 ```
 
 ### Prerequisites
