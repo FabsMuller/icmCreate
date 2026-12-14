@@ -31,7 +31,7 @@ uses
   {$IFDEF WINDOWS}
   , Windows, ShlObj, ActiveX
   {$ELSE}
-  , Process
+  , BaseUnix, Process
   {$ENDIF};
 
 type
@@ -159,33 +159,153 @@ begin
   end;
 end;
 
+function EscapeMarkdownCell(const S: string): string;
+begin
+  Result := StringReplace(S, '|', '\|', [rfReplaceAll]);
+  Result := StringReplace(Result, #13, ' ', [rfReplaceAll]);
+  Result := StringReplace(Result, #10, ' ', [rfReplaceAll]);
+end;
+
+function ValidateProjectName(const RawName: string): string;
+var
+  i: Integer;
+  c: Char;
+begin
+  Result := Trim(RawName);
+  if (Result = '') or (Result = '.') or (Result = '..') or (Pos('..', Result) > 0) then
+    raise Exception.Create('Nome de pasta do projeto invalido: "' + RawName + '".');
+
+  if Result[1] = '-' then
+    raise Exception.Create('Nome da pasta do projeto nao pode comecar com "-": "' + RawName + '".');
+
+  for i := 1 to Length(Result) do
+  begin
+    c := Result[i];
+    if (Ord(c) < 32) or (c = '/') or (c = '\') or (c = ':') or
+       (c = '*') or (c = '?') or (c = '"') or (c = '<') or (c = '>') or (c = '|') then
+      raise Exception.Create('Nome da pasta do projeto contem caracteres proibidos: "' + RawName + '".');
+  end;
+end;
+
+function ResolveSafeWorkspacePath(const BaseDir, ProjectName: string): string;
+var
+  SafeName, BaseAbs, BasePrefix, CandidateAbs: string;
+begin
+  SafeName := ValidateProjectName(ProjectName);
+  if Trim(BaseDir) = '' then
+    BaseAbs := ExpandFileName(GetCurrentDir)
+  else
+    BaseAbs := ExpandFileName(Trim(BaseDir));
+
+  BasePrefix := IncludeTrailingPathDelimiter(BaseAbs);
+  CandidateAbs := ExpandFileName(BasePrefix + SafeName);
+
+  {$IFDEF WINDOWS}
+  if LowerCase(Copy(CandidateAbs, 1, Length(BasePrefix))) <> LowerCase(BasePrefix) then
+    raise Exception.Create('O caminho de destino escapa do diretorio base selecionado.');
+  {$ELSE}
+  if Copy(CandidateAbs, 1, Length(BasePrefix)) <> BasePrefix then
+    raise Exception.Create('O caminho de destino escapa do diretorio base selecionado.');
+  {$ENDIF}
+
+  Result := CandidateAbs;
+end;
+
 procedure CreateICMFile(const FilePath, Content: string; Log: TStrings; var CreatedCount: Integer);
 var
-  FileContent: TStringList;
   DirPath: string;
+  {$IFDEF WINDOWS}
+  hFile: HANDLE;
+  BytesWritten: DWORD;
+  UTF8Data: AnsiString;
+  WidePath: UnicodeString;
+  {$ELSE}
+  StatBuf: Stat;
+  Fd: cint;
+  UTF8Data: AnsiString;
+  Written: ssize_t;
+  {$ENDIF}
 begin
   DirPath := ExtractFilePath(FilePath);
   if (DirPath <> '') and not DirectoryExists(DirPath) then
     ForceDirectories(DirPath);
 
-  if not FileExists(FilePath) then
-  begin
-    FileContent := TStringList.Create;
-    try
-      FileContent.Text := Content;
-      FileContent.SaveToFile(FilePath);
-      Inc(CreatedCount);
-      if Assigned(Log) then
-        Log.Add('  [+] Criado: ' + FilePath);
-    finally
-      FileContent.Free;
-    end;
-  end
-  else
+  {$IFDEF WINDOWS}
+  WidePath := UTF8Decode(FilePath);
+  if GetFileAttributesW(PWideChar(WidePath)) <> INVALID_FILE_ATTRIBUTES then
   begin
     if Assigned(Log) then
       Log.Add('  [.] Ja existe: ' + FilePath);
+    Exit;
   end;
+
+  hFile := CreateFileW(PWideChar(WidePath), GENERIC_WRITE, 0, nil, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, 0);
+  if hFile = INVALID_HANDLE_VALUE then
+  begin
+    if GetLastError = ERROR_FILE_EXISTS then
+    begin
+      if Assigned(Log) then
+        Log.Add('  [.] Ja existe: ' + FilePath);
+      Exit;
+    end;
+    raise Exception.Create('Falha ao criar arquivo: ' + FilePath);
+  end;
+
+  try
+    UTF8Data := Content;
+    if Length(UTF8Data) > 0 then
+    begin
+      BytesWritten := 0;
+      if (not WriteFile(hFile, UTF8Data[1], DWORD(Length(UTF8Data)), BytesWritten, nil)) or
+         (BytesWritten <> DWORD(Length(UTF8Data))) then
+        raise Exception.Create('Falha ao gravar arquivo: ' + FilePath);
+    end;
+    Inc(CreatedCount);
+    if Assigned(Log) then
+      Log.Add('  [+] Criado: ' + FilePath);
+  finally
+    CloseHandle(hFile);
+  end;
+  {$ELSE}
+  if fpLStat(FilePath, StatBuf) = 0 then
+  begin
+    if Assigned(Log) then
+    begin
+      if fpS_ISLNK(StatBuf.st_mode) then
+        Log.Add('  [!] Symlink ignorado por seguranca: ' + FilePath)
+      else
+        Log.Add('  [.] Ja existe: ' + FilePath);
+    end;
+    Exit;
+  end;
+
+  Fd := fpOpen(FilePath, O_WrOnly or O_Creat or O_Excl or O_NoFollow, &644);
+  if Fd < 0 then
+  begin
+    if fpGetErrno = ESysEEXIST then
+    begin
+      if Assigned(Log) then
+        Log.Add('  [.] Ja existe: ' + FilePath);
+      Exit;
+    end;
+    raise Exception.Create('Falha ao criar arquivo com seguranca: ' + FilePath);
+  end;
+
+  try
+    UTF8Data := Content;
+    if Length(UTF8Data) > 0 then
+    begin
+      Written := fpWrite(Fd, UTF8Data[1], Length(UTF8Data));
+      if Written <> Length(UTF8Data) then
+        raise Exception.Create('Falha ao gravar arquivo: ' + FilePath);
+    end;
+    Inc(CreatedCount);
+    if Assigned(Log) then
+      Log.Add('  [+] Criado: ' + FilePath);
+  finally
+    fpClose(Fd);
+  end;
+  {$ENDIF}
 end;
 
 function GetDefaultSimpleStages: TStringArray;
@@ -212,10 +332,7 @@ var
 begin
   Result := 0;
 
-  if Trim(BaseDir) = '' then
-    FullBasePath := ExpandFileName(ProjectName)
-  else
-    FullBasePath := IncludeTrailingPathDelimiter(ExpandFileName(BaseDir)) + ProjectName;
+  FullBasePath := ResolveSafeWorkspacePath(BaseDir, ProjectName);
 
   if Assigned(Log) then
   begin
@@ -406,10 +523,7 @@ var
 begin
   Result := 0;
 
-  if Trim(BaseDir) = '' then
-    FullBasePath := ExpandFileName(ProjectName)
-  else
-    FullBasePath := IncludeTrailingPathDelimiter(ExpandFileName(BaseDir)) + ProjectName;
+  FullBasePath := ResolveSafeWorkspacePath(BaseDir, ProjectName);
 
   RoleTxt := ValueOrFallback(Profile.Role, 'Responsavel pelo espaco de trabalho e entregas recorrentes da equipe.');
   AudTxt  := ValueOrFallback(Profile.Audiences, 'Equipes internas, lideranca e customers externos.');
@@ -439,10 +553,10 @@ begin
       '│   └── output/                <- Camada 4 (saidas revisaveis)' + sLineBreak;
 
     RoutingRows := RoutingRows +
-      '| Criar ou revisar ' + Titles[i] + ' | `' + Slugs[i] + '/` | `voice.md`, `terminology.md`, `audiences.md` |' + sLineBreak;
+      '| Criar ou revisar ' + EscapeMarkdownCell(Titles[i]) + ' | `' + Slugs[i] + '/` | `voice.md`, `terminology.md`, `audiences.md` |' + sLineBreak;
 
     IndexRows := IndexRows +
-      '| `' + Slugs[i] + '/` | ' + Titles[i] + ' |' + sLineBreak;
+      '| `' + Slugs[i] + '/` | ' + EscapeMarkdownCell(Titles[i]) + ' |' + sLineBreak;
   end;
 
   // 1. Camada 0: CLAUDE.md
@@ -569,7 +683,7 @@ begin
       'Escreva o trabalho concluido em `' + Slugs[i] + '/output/`.' + sLineBreak + sLineBreak +
       '| Tipo de saida | Formato do nome do arquivo | Observacoes |' + sLineBreak +
       '|---------------|----------------------------|-------------|' + sLineBreak +
-      '| ' + Titles[i] + ' | `YYYY-MM-DD_' + Slugs[i] + '_v1.md` | Revisao humana obrigatoria antes de finalizar |' + sLineBreak + sLineBreak +
+      '| ' + EscapeMarkdownCell(Titles[i]) + ' | `YYYY-MM-DD_' + Slugs[i] + '_v1.md` | Revisao humana obrigatoria antes de finalizar |' + sLineBreak + sLineBreak +
       '## Referencia de Formato' + sLineBreak +
       'Adicione aqui (ou em `references/`) 1 a 2 exemplos reais de entregas aprovadas desta categoria.' + sLineBreak;
 
@@ -1097,14 +1211,14 @@ begin
   end;
 end;
 
-procedure ParsePipeFields(const Line: string; out Fields: TStringArray);
+procedure ParseDelimitedFields(const Line: string; Delim: Char; out Fields: TStringArray);
 var
   Parts: TStringList;
   i: Integer;
 begin
   Parts := TStringList.Create;
   try
-    Parts.Delimiter := '|';
+    Parts.Delimiter := Delim;
     Parts.StrictDelimiter := True;
     Parts.DelimitedText := Line;
     SetLength(Fields, Parts.Count);
@@ -1189,7 +1303,7 @@ begin
         '--forms',
         '--title=Modelo Completo ICM - Entrevista de Descoberta (SKILL.md)',
         '--text=Responda as 7 perguntas para personalizar seu workspace ICM (deixe em branco para usar o padrao):',
-        '--separator=|',
+        '--separator=' + #31,
         '--width=680',
         '--add-entry=1. Sua funcao (cargo, responsabilidades, colaboradores)',
         '--add-entry=2. Entregas recorrentes (separe por virgula - viram pastas)',
@@ -1202,7 +1316,7 @@ begin
 
       if ExitCode <> 0 then Exit;
 
-      ParsePipeFields(OutText, Fields);
+      ParseDelimitedFields(OutText, #31, Fields);
       Profile.Role            := GetFieldSafe(Fields, 0);
       Profile.Deliverables    := GetFieldSafe(Fields, 1);
       Profile.Audiences       := GetFieldSafe(Fields, 2);
@@ -1226,6 +1340,7 @@ begin
           'Arquivos novos criados: ' + IntToStr(CreatedCount);
         RunDialogCommand(ZenityPath, [
           '--info',
+          '--no-markup',
           '--title=Workspace ICM Criado',
           '--width=520',
           '--text=' + MsgText
@@ -1234,6 +1349,7 @@ begin
         on E: Exception do
           RunDialogCommand(ZenityPath, [
             '--error',
+            '--no-markup',
             '--title=Erro ao Criar Workspace ICM',
             '--width=460',
             '--text=Ocorreu um erro: ' + E.Message
@@ -1370,10 +1486,20 @@ begin
     TargetDir := ParamStr(2);
     Log := TStringList.Create;
     try
-      ScaffoldSimpleWorkspace(TargetDir, ProjName, ProjDesc, GetDefaultSimpleStages, Log, FullPath);
-      {$IFNDEF WINDOWS}
-      WriteLn(Log.Text);
-      {$ENDIF}
+      try
+        ScaffoldSimpleWorkspace(TargetDir, ProjName, ProjDesc, GetDefaultSimpleStages, Log, FullPath);
+        {$IFNDEF WINDOWS}
+        WriteLn(Log.Text);
+        {$ENDIF}
+      except
+        on E: Exception do
+        begin
+          {$IFNDEF WINDOWS}
+          WriteLn(StdErr, '[ERRO] ', E.Message);
+          {$ENDIF}
+          Halt(1);
+        end;
+      end;
     finally
       Log.Free;
     end;
@@ -1381,7 +1507,13 @@ begin
   end;
 
   if ParamCount = 1 then
-    ProjName := ParamStr(1);
+  begin
+    try
+      ProjName := ValidateProjectName(ParamStr(1));
+    except
+      ProjName := 'novo_projeto_icm';
+    end;
+  end;
 
   {$IFDEF WINDOWS}
   RunWindowsGUI(ProjName, ProjDesc, TargetDir);
