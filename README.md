@@ -115,8 +115,11 @@ The scaffolder checks whether each target file already exists before writing. Ex
 
 ## Building and Running
 
+### Prebuilt Binaries
+Prebuilt 64-bit binaries for Linux (`bin/icmCreateEN`, `bin/icmCreatePt`) and Windows (`bin/icmCreateEN.exe`, `bin/icmCreatePt.exe`) are included in the `bin/` folder. They were compiled using [Free Pascal 3.2.4](https://www.freepascal.org/) and [Lazarus 4.8](https://www.lazarus-ide.org/).
+
 ### Prerequisites
-- [Free Pascal Compiler (FPC)](https://www.freepascal.org/)
+- [Free Pascal Compiler (FPC)](https://www.freepascal.org/) (and optionally [Lazarus IDE](https://www.lazarus-ide.org/))
 - On Linux (optional, for native GUI dialogs): `zenity` or `kdialog`
 
 ### Compile
