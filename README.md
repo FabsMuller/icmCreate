@@ -37,9 +37,9 @@ Key principles baked into every generated workspace:
 ### 1. Choose a Workspace Model
 When launched interactively, the program lets you pick between two models:
 
-1. **Simple Model (`icm-template`)**
+1. **Simple Model (`icm-template`)** — *Based on Jake Van Clief's ICM repository*
    Creates a ready-to-use 3-stage sequential pipeline (`01_research`, `02_outline`, `03_production` in English; `01_pesquisa`, `02_roteiro`, `03_producao` in Portuguese) under `stages/`, complete with Layer 0–4 files and `_config/` guidelines.
-2. **Full Model (7-Question Discovery Interview)**
+2. **Full Model (7-Question Discovery Interview)** — *Based on [maggiecopeland0-prog/pmm_folder](https://github.com/maggiecopeland0-prog/pmm_folder)*
    Guides you through 7 structured discovery questions:
    1. Your role, responsibilities, and collaborators
    2. Recurring deliverables (comma-separated — automatically slugified into dedicated Layer 2 workspace folders)
@@ -144,3 +144,10 @@ icmCreateEN.exe
 ```bash
 ./icmCreateEN my_workspace /path/to/parent/dir
 ```
+
+---
+
+## Credits & References
+
+- **Option 1 (Simple Model)**: Based on **Jake Van Clief's** Interpretable Context Methodology (ICM) repository.
+- **Option 2 (Full Model)**: Adapted from [maggiecopeland0-prog/pmm_folder](https://github.com/maggiecopeland0-prog/pmm_folder).
